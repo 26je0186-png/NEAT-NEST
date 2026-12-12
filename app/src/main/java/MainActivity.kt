@@ -80,18 +80,25 @@ fun NeatNestApp() {
     var loggedIn by remember { mutableStateOf(auth.currentUser != null) }
     var selectedService by remember { mutableStateOf<ServiceItem?>(null) }
     val service = selectedService
-
+    var showMyBookings by remember { mutableStateOf(false) }
     if (loggedIn) {
-        if (service == null) {
+        if (showMyBookings) {
+            MyBookingsScreen(onBack = { showMyBookings = false })
+
+        } else if (service == null) {
             ServicesScreen(
                 onLogout = {
                     auth.signOut()
                     loggedIn = false
                 },
-                onServiceClick = { selectedService = it }
+                onServiceClick = { selectedService = it },
+                onMyBookingsClick = { showMyBookings = true }
             )
-        } else {
-            BookingScreen(service = service, onBack = { selectedService = null })
+
+
+
+            service?.let { currentService -> BookingScreen(service = currentService, onBack = { selectedService = null }) }
+
         }
     } else {
         LoginScreen(onLoginSuccess = { loggedIn = true })
@@ -199,7 +206,11 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 // ---------------- WEEK 2: Services by category ----------------
 
 @Composable
-fun ServicesScreen(onLogout: () -> Unit, onServiceClick: (ServiceItem) -> Unit) {
+
+
+fun ServicesScreen(onLogout: () -> Unit, onServiceClick: (ServiceItem) -> Unit, onMyBookingsClick: () -> Unit) {
+
+
     val db = FirebaseFirestore.getInstance()
     var services by remember { mutableStateOf(listOf<ServiceItem>()) }
     var loading by remember { mutableStateOf(true) }
@@ -265,6 +276,7 @@ fun ServicesScreen(onLogout: () -> Unit, onServiceClick: (ServiceItem) -> Unit) 
                 }
             }
             TextButton(onClick = onLogout) { Text("Log out") }
+            TextButton(onClick = onMyBookingsClick) { Text("My Bookings") }
         }
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -372,6 +384,227 @@ fun ServiceCard(service: ServiceItem, onClick: () -> Unit) {
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
+            }
+        }
+    }
+}
+// ---------------- WEEK 4: My Bookings (User Filtered + Slot Release on Cancel) ----------------
+
+data class Week4BookingEntry(
+    val id: String = "",
+    val userId: String = "",
+    val email: String = "",
+    val serviceId: String = "",
+    val serviceName: String = "",
+    val price: Long = 0L,
+    val date: String = "",
+    val time: String = "",
+    val address: String = "",
+    val phone: String = "",
+    val status: String = "pending"
+)
+
+@Composable
+fun MyBookingsScreen(
+    onBack: () -> Unit,
+    onBookNew: () -> Unit = onBack
+) {
+    val db = FirebaseFirestore.getInstance()
+    val context = LocalContext.current
+    val currentUser = FirebaseAuth.getInstance().currentUser
+    val currentUid = currentUser?.uid.orEmpty()
+    val currentEmail = currentUser?.email?.trim()?.lowercase().orEmpty()
+
+    var bookings by remember { mutableStateOf(listOf<Week4BookingEntry>()) }
+    var isLoading by remember { mutableStateOf(true) }
+    var errorText by remember { mutableStateOf("") }
+
+    DisposableEffect(currentUid, currentEmail) {
+        if (currentUid.isBlank() && currentEmail.isBlank()) {
+            bookings = emptyList()
+            isLoading = false
+            onDispose { }
+        } else {
+            val baseQuery = if (currentUid.isNotBlank()) {
+                db.collection("Bookings").whereEqualTo("UserId", currentUid)
+            } else {
+                db.collection("Bookings").whereEqualTo("Email", currentEmail)
+            }
+
+            val registration = baseQuery.addSnapshotListener { snapshot, exception ->
+                isLoading = false
+                if (exception != null) {
+                    errorText = exception.message ?: "Could not load your bookings"
+                    return@addSnapshotListener
+                }
+                errorText = ""
+                bookings = snapshot?.documents?.mapNotNull { doc ->
+                    val entry = Week4BookingEntry(
+                        id = doc.id,
+                        userId = doc.getString("UserId") ?: "",
+                        email = doc.getString("Email") ?: "",
+                        serviceId = doc.getString("ServiceId") ?: "",
+                        serviceName = doc.getString("ServiceName") ?: "",
+                        price = (doc.get("Price") as? Number)?.toLong() ?: 0L,
+                        date = doc.getString("Date") ?: "",
+                        time = doc.getString("Time") ?: "",
+                        address = doc.getString("Address") ?: "",
+                        phone = doc.getString("Phone") ?: "",
+                        status = doc.getString("Status") ?: "pending"
+                    )
+                    val matchesCurrentUser =
+                        (currentUid.isNotBlank() && entry.userId == currentUid) ||
+                                (currentEmail.isNotBlank() && entry.email.trim().lowercase() == currentEmail)
+                    if (matchesCurrentUser) entry else null
+                } ?: emptyList()
+            }
+            onDispose { registration.remove() }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = "My Bookings", style = MaterialTheme.typography.headlineSmall)
+                if (currentEmail.isNotBlank()) {
+                    Text(
+                        text = currentEmail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            TextButton(onClick = onBack) { Text("Back") }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+
+        when {
+            isLoading -> {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            }
+            errorText.isNotEmpty() -> {
+                Text(text = errorText, color = MaterialTheme.colorScheme.error)
+            }
+            bookings.isEmpty() -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "No bookings for this account yet.",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(onClick = onBookNew) {
+                        Text("Browse Services")
+                    }
+                }
+            }
+            else -> {
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    items(bookings, key = { it.id }) { booking ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 6.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = booking.serviceName,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text(
+                                        text = "\u20B9${booking.price}",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Date: ${booking.date}  |  Time: ${booking.time}",
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Text(
+                                    text = "Address: ${booking.address}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                if (booking.phone.isNotBlank()) {
+                                    Text(
+                                        text = "Phone: ${booking.phone}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Status: ${booking.status}",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    OutlinedButton(
+                                        onClick = {
+                                            val slotDocId = slotIdFor(
+                                                booking.serviceId,
+                                                booking.date,
+                                                booking.time
+                                            )
+                                            db.runTransaction { tx ->
+                                                tx.delete(db.collection("Bookings").document(booking.id))
+                                                if (booking.serviceId.isNotBlank() &&
+                                                    booking.date.isNotBlank() &&
+                                                    booking.time.isNotBlank()
+                                                ) {
+                                                    tx.delete(
+                                                        db.collection("BookedSlots").document(slotDocId)
+                                                    )
+                                                }
+                                                null
+                                            }.addOnSuccessListener {
+                                                Toast.makeText(
+                                                    context,
+                                                    "Booking cancelled",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }.addOnFailureListener { ex ->
+                                                Toast.makeText(
+                                                    context,
+                                                    ex.message ?: "Could not cancel booking",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        }
+                                    ) {
+                                        Text("Cancel")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
