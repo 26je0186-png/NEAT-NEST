@@ -79,12 +79,12 @@ fun NeatNestApp() {
     val auth = FirebaseAuth.getInstance()
     var loggedIn by remember { mutableStateOf(auth.currentUser != null) }
     var selectedService by remember { mutableStateOf<ServiceItem?>(null) }
-    val service = selectedService
     var showMyBookings by remember { mutableStateOf(false) }
+    val service = selectedService
+
     if (loggedIn) {
         if (showMyBookings) {
             MyBookingsScreen(onBack = { showMyBookings = false })
-
         } else if (service == null) {
             ServicesScreen(
                 onLogout = {
@@ -94,17 +94,13 @@ fun NeatNestApp() {
                 onServiceClick = { selectedService = it },
                 onMyBookingsClick = { showMyBookings = true }
             )
-
-
-
-            service?.let { currentService -> BookingScreen(service = currentService, onBack = { selectedService = null }) }
-
+        } else {
+            BookingScreen(service = service, onBack = { selectedService = null })
         }
     } else {
         LoginScreen(onLoginSuccess = { loggedIn = true })
     }
 }
-
 // ---------------- WEEK 1: Sign up / Login ----------------
 
 @Composable
