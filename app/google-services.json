@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "196540490230",
+    "project_id": "neat-nest-63321",
+    "storage_bucket": "neat-nest-63321.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:196540490230:android:747cc0d9dba2448d8da7d7",
+        "android_client_info": {
+          "package_name": "com.example.neatnestviews"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFz0DLeHCh8yYhz2E1FAVmamJcQv9r6SA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
