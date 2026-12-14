@@ -1,34 +1,55 @@
 package com.example.neatnestviews
 
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
+import android.widget.Button
+import android.widget.EditText
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : AppCompatActivity() {
+
+    private lateinit var auth: FirebaseAuth
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        try {
-            val etEmail = findViewById<android.widget.EditText>(R.id.etEmail)
-            val etPassword = findViewById<android.widget.EditText>(R.id.etPassword)
-            val btnLogin = findViewById<android.widget.Button>(R.id.btnLogin)
+        auth = FirebaseAuth.getInstance()
 
-            btnLogin?.setOnClickListener {
-                val email = etEmail?.text?.toString()?.trim().orEmpty()
-                val password = etPassword?.text?.toString()?.trim().orEmpty()
+        val etEmail = findViewById<EditText>(R.id.etEmail)
+        val etPassword = findViewById<EditText>(R.id.etPassword)
+        val btnLogin = findViewById<Button>(R.id.btnLogin)
+        val btnSignUp = findViewById<Button>(R.id.btnSignUp)
 
-                if (email.isEmpty() || password.isEmpty()) {
-                    android.widget.Toast.makeText(this, "Enter email and password", android.widget.Toast.LENGTH_SHORT).show()
-                } else {
-                    android.widget.Toast.makeText(this, "Login ready for $email", android.widget.Toast.LENGTH_SHORT).show()
-                }
+        btnLogin.setOnClickListener {
+            val email = etEmail.text.toString().trim()
+            val password = etPassword.text.toString().trim()
+
+            if (email.isEmpty() || password.isEmpty()) {
+                showMessage("Enter email and password")
+            } else {
+                auth.signInWithEmailAndPassword(email, password)
+                    .addOnSuccessListener { showMessage("Login successful") }
+                    .addOnFailureListener { showMessage(it.message ?: "Login failed") }
             }
-        } catch (e: Exception) {
-            android.widget.Toast.makeText(this, "Error: ${e.localizedMessage}", android.widget.Toast.LENGTH_LONG).show()
         }
+
+        btnSignUp.setOnClickListener {
+            val email = etEmail.text.toString().trim()
+            val password = etPassword.text.toString().trim()
+
+            if (email.isEmpty() || password.length < 6) {
+                showMessage("Enter email and 6+ character password")
+            } else {
+                auth.createUserWithEmailAndPassword(email, password)
+                    .addOnSuccessListener { showMessage("Account created") }
+                    .addOnFailureListener { showMessage(it.message ?: "Sign up failed") }
+            }
+        }
+    }
+
+    private fun showMessage(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 }
