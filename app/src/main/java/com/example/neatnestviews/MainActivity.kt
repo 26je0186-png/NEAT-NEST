@@ -1,5 +1,6 @@
 package com.example.neatnestviews
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -13,9 +14,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
 
         auth = FirebaseAuth.getInstance()
+
+        if (auth.currentUser != null) {
+            openHome()
+            return
+        }
+
+        setContentView(R.layout.activity_main)
 
         val etEmail = findViewById<EditText>(R.id.etEmail)
         val etPassword = findViewById<EditText>(R.id.etPassword)
@@ -30,7 +37,7 @@ class MainActivity : AppCompatActivity() {
                 showMessage("Enter email and password")
             } else {
                 auth.signInWithEmailAndPassword(email, password)
-                    .addOnSuccessListener { showMessage("Login successful") }
+                    .addOnSuccessListener { openHome() }
                     .addOnFailureListener { showMessage(it.message ?: "Login failed") }
             }
         }
@@ -43,10 +50,15 @@ class MainActivity : AppCompatActivity() {
                 showMessage("Enter email and 6+ character password")
             } else {
                 auth.createUserWithEmailAndPassword(email, password)
-                    .addOnSuccessListener { showMessage("Account created") }
+                    .addOnSuccessListener { openHome() }
                     .addOnFailureListener { showMessage(it.message ?: "Sign up failed") }
             }
         }
+    }
+
+    private fun openHome() {
+        startActivity(Intent(this, HomeActivity::class.java))
+        finish()
     }
 
     private fun showMessage(message: String) {
