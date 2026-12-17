@@ -1,11 +1,11 @@
 package com.example.neatnestviews
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.ListView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
@@ -49,7 +49,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             } else if (position == 0) {
                 showCategories()
             } else {
-                Toast.makeText(requireContext(), currentItems[position], Toast.LENGTH_SHORT).show()
+                startActivity(
+                    Intent(requireContext(), BookingActivity::class.java)
+                        .putExtra("service", currentItems[position])
+                )
             }
         }
     }
