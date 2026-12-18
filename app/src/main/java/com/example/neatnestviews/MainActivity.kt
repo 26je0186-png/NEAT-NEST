@@ -18,7 +18,7 @@ class MainActivity : AppCompatActivity() {
         auth = FirebaseAuth.getInstance()
 
         if (auth.currentUser != null) {
-            openHome()
+            openNextScreen()
             return
         }
 
@@ -37,7 +37,7 @@ class MainActivity : AppCompatActivity() {
                 showMessage("Enter email and password")
             } else {
                 auth.signInWithEmailAndPassword(email, password)
-                    .addOnSuccessListener { openHome() }
+                    .addOnSuccessListener { openNextScreen() }
                     .addOnFailureListener { showMessage(it.message ?: "Login failed") }
             }
         }
@@ -50,14 +50,20 @@ class MainActivity : AppCompatActivity() {
                 showMessage("Enter email and 6+ character password")
             } else {
                 auth.createUserWithEmailAndPassword(email, password)
-                    .addOnSuccessListener { openHome() }
+                    .addOnSuccessListener { openNextScreen() }
                     .addOnFailureListener { showMessage(it.message ?: "Sign up failed") }
             }
         }
     }
 
-    private fun openHome() {
-        startActivity(Intent(this, HomeActivity::class.java))
+    private fun openNextScreen() {
+        val email = auth.currentUser?.email
+        val target = if (email == "admin@neatnest.com") {
+            AdminActivity::class.java
+        } else {
+            HomeActivity::class.java
+        }
+        startActivity(Intent(this, target))
         finish()
     }
 
