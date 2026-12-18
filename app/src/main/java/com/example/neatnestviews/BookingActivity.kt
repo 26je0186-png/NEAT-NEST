@@ -2,6 +2,7 @@ package com.example.neatnestviews
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -78,8 +79,13 @@ class BookingActivity : AppCompatActivity() {
 
                 FirebaseFirestore.getInstance().collection("bookings")
                     .add(booking)
-                    .addOnSuccessListener {
+                    .addOnSuccessListener { docRef ->
                         Toast.makeText(this, "Booking confirmed", Toast.LENGTH_SHORT).show()
+                        startActivity(
+                            Intent(this, PaymentActivity2::class.java)
+                                .putExtra("bookingId", docRef.id)
+                                .putExtra("service", service)
+                        )
                         finish()
                     }
                     .addOnFailureListener {
