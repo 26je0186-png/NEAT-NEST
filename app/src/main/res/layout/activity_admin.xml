@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="16dp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingBottom="8dp"
-        android:text="Admin - All Bookings"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:text="Admin Dashboard"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:paddingBottom="8dp" />
 
     <Button
         android:id="@+id/btnAdminLogout"
@@ -21,9 +20,56 @@
         android:layout_height="wrap_content"
         android:text="Log out" />
 
+    <Button
+        android:id="@+id/btnAddSlot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Add Available Slot" />
+
+    <TextView
+        android:id="@+id/tvBookingCounts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Total: 0 | Pending: 0 | Paid: 0\nConfirmed: 0 | Completed: 0 | Cancelled: 0"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:padding="10dp" />
+
+    <TextView
+        android:id="@+id/tvSlotsCount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Available Slots (0)"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:paddingTop="8dp"
+        android:paddingBottom="5dp" />
+
+    <ListView
+        android:id="@+id/slotsList"
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:dividerHeight="1dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="All Bookings"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:paddingTop="8dp"
+        android:paddingBottom="5dp" />
+
+    <Spinner
+        android:id="@+id/spinnerBookingFilter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
     <ListView
         android:id="@+id/adminList"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:dividerHeight="1dp" />
 
 </LinearLayout>

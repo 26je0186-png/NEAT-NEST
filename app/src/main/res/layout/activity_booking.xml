@@ -22,17 +22,17 @@
         android:paddingBottom="16dp"
         android:textSize="18sp" />
 
-    <Button
-        android:id="@+id/btnDate"
-        android:layout_width="match_parent"
+    <TextView
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Select date" />
+        android:text="Select Available Slot"
+        android:textStyle="bold"
+        android:paddingBottom="8dp" />
 
-    <Button
-        android:id="@+id/btnTime"
+    <Spinner
+        android:id="@+id/spinnerSlots"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Select time" />
+        android:layout_height="wrap_content" />
 
     <EditText
         android:id="@+id/etAddress"
