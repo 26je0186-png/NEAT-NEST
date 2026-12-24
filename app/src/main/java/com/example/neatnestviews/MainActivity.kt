@@ -34,7 +34,7 @@ class MainActivity : AppCompatActivity() {
         val btnLogin = findViewById<Button>(R.id.btnLogin)
         val btnSignUp = findViewById<Button>(R.id.btnSignUp)
 
-        // LOGIN
+        
         btnLogin.setOnClickListener {
 
             val email = etEmail.text.toString().trim()
@@ -56,7 +56,7 @@ class MainActivity : AppCompatActivity() {
                 }
         }
 
-        // SIGN UP
+        
         btnSignUp.setOnClickListener {
 
             val email = etEmail.text.toString().trim()
@@ -79,7 +79,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // OPEN ADMIN OR USER HOME
+    
     private fun openNextScreen() {
 
         val email = auth.currentUser?.email?.trim()
