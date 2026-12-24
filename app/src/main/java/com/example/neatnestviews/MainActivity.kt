@@ -19,7 +19,7 @@ class MainActivity : AppCompatActivity() {
 
         auth = FirebaseAuth.getInstance()
 
-        // Check logged-in user
+        
         val currentUser = auth.currentUser
 
         if (currentUser != null) {
